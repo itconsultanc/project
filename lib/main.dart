@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 void main() {
@@ -21,7 +22,6 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// Ek person ka data (naam aur umar)
 class Person {
   final String name;
   final int age;
@@ -40,17 +40,17 @@ class _HomePageState extends State<HomePage> {
   final nameController = TextEditingController();
   final ageController = TextEditingController();
 
-  // Yahan saare log save hote hain
   final List<Person> people = [];
 
   void addPerson() {
     final name = nameController.text.trim();
     final age = int.tryParse(ageController.text.trim());
 
-    // Check: naam khali na ho aur age sahi number ho
     if (name.isEmpty || age == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Naam aur sahi age dono likhein')),
+        const SnackBar(
+          content: Text('Please enter valid Name and Age'),
+        ),
       );
       return;
     }
@@ -59,10 +59,8 @@ class _HomePageState extends State<HomePage> {
       people.add(Person(name, age));
     });
 
-    // Fields khali kar do
     nameController.clear();
     ageController.clear();
-    FocusScope.of(context).unfocus();
   }
 
   void deletePerson(int index) {
@@ -81,84 +79,147 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF2F6FC),
+
       appBar: AppBar(
         title: const Text('Name & Age App'),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // Naam ka field
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(
-                labelText: 'Naam',
-                prefixIcon: Icon(Icons.person),
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
 
-            // Age ka field (sirf numbers)
-            TextField(
-              controller: ageController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Age',
-                prefixIcon: Icon(Icons.cake),
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
 
-            // Add button
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton.icon(
-                onPressed: addPerson,
-                icon: const Icon(Icons.add),
-                label: const Text('Add', style: TextStyle(fontSize: 18)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  foregroundColor: Colors.white,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 450),
+
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+
+                const Icon(
+                  Icons.people_alt,
+                  size: 65,
+                  color: Colors.blue,
                 ),
-              ),
-            ),
-            const SizedBox(height: 20),
 
-            // List
-            Expanded(
-              child: people.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'Abhi koi naam add nahi hua',
-                        style: TextStyle(color: Colors.grey, fontSize: 16),
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: people.length,
-                      itemBuilder: (context, index) {
-                        final person = people[index];
-                        return Card(
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              child: Text(person.name[0].toUpperCase()),
-                            ),
-                            title: Text(person.name),
-                            subtitle: Text('Age: ${person.age}'),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.delete, color: Colors.red),
-                              onPressed: () => deletePerson(index),
-                            ),
-                          ),
-                        );
-                      },
+                const SizedBox(height: 12),
+
+                const Text(
+                  'Add Person Details',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 25),
+
+                // Name Field
+                TextField(
+                  controller: nameController,
+                  decoration: InputDecoration(
+                    labelText: 'Enter Name',
+                    prefixIcon: const Icon(Icons.person),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                // Age Field
+                TextField(
+                  controller: ageController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Enter Age',
+                    prefixIcon: const Icon(Icons.cake),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Add Button
+                SizedBox(
+                  height: 50,
+                  child: ElevatedButton.icon(
+                    onPressed: addPerson,
+                    icon: const Icon(Icons.add),
+                    label: const Text(
+                      'Add Person',
+                      style: TextStyle(fontSize: 17),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 30),
+
+                const Text(
+                  'People List',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                if (people.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      'No person added yet',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  )
+                else
+                  ...List.generate(people.length, (index) {
+                    final person = people[index];
+
+                    return Card(
+                      color: Colors.white,
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: Colors.blue,
+                          child: Text(
+                            person.name[0].toUpperCase(),
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ),
+                        title: Text(person.name),
+                        subtitle: Text('Age: ${person.age}'),
+                        trailing: IconButton(
+                          icon: const Icon(
+                            Icons.delete,
+                            color: Colors.red,
+                          ),
+                          onPressed: () => deletePerson(index),
+                        ),
+                      ),
+                    );
+                  }),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
